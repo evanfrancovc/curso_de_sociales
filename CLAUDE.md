@@ -4,13 +4,13 @@ Las reglas completas están en el `CLAUDE.md` del repositorio de la página prin
 
 ## Lo propio de este curso
 
-- Contenido: `departamentos.js` (datos de los 9 departamentos; las preguntas salen solas de ahí) y `temas.js` (4 lecciones por curso). `mapa.js` tiene las formas, `ejercicios.js` arma las rondas, `cuenta.js` guarda el avance e `index.html` lo muestra e imprime.
+- Contenido: `departamentos.js` (datos de los 9 departamentos; las preguntas salen solas de ahí) y `temas.js` (4 lecciones por curso). `mapa.js` tiene las formas, `ejercicios.js` arma las rondas, `comun/v1/avance.js` de la página principal guarda el avance e `index.html` lo muestra e imprime.
 - Los niveles van de 0 a 3, como en los otros cursos. El 0 (5.º de primaria) está vacío: usa los temas de 6.º.
 - En las preguntas, la correcta va primero y solo una opción puede ser válida. Santa Cruz y Pando tienen el mismo aniversario: no preguntes "¿qué departamento celebra el 24 de septiembre?".
 - Cada lección cabe en una hoja. Si la alargas, revisa la impresión en carta y A4.
 - Todo dato necesita fuente. Si las fuentes no coinciden, pon solo el año o dilo en el texto. En temas políticos, cuenta los hechos sin tomar partido.
 - Un cambio en `departamentos.js` o `temas.js` puede cambiar las hojas ya impresas con el mismo número: avisa.
-- El avance vive en `public.progress` con `course = "sociales"`, y en `localStorage` con el prefijo `sociales:`. Si agregas un dato, agrégalo también en `juntar`, `completo` y `falta`.
+- El avance vive en `public.progress` con `course = "sociales"`, y en `localStorage` con el prefijo `sociales:`. Si agregas un dato, agrégalo también en `juntar` y `falta` de `comun/v1/avance.js`, y prueba los seis cursos que lo usan.
 - El repaso usa las 5 cajas de Inglés, solo con las preguntas de departamentos. Su nombre (`d:oruro:fecha`) y el `id` de cada lección no se cambian: se perdería el avance.
 - El mapa viene de Natural Earth (dominio público) y está simplificado: no sirve para medir límites.
 - Las preguntas son públicas: sirven para practicar, no para certificados.

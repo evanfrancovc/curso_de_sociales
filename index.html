@@ -57,21 +57,24 @@ summary{cursor:pointer;font-weight:700}
 .hoja .mapa path{fill:#fff;stroke:#000;stroke-width:1.5}
 .hoja table{width:100%;border-collapse:collapse}
 .hoja td,.hoja th{border:.3mm solid #888;padding:0 2mm;height:7mm;text-align:left}
-#vista{overflow-x:auto}
+#vista{overflow-x:auto}#vista:empty{display:none}
 @media print{body{background:#fff;padding:0}.panel{display:none}#vista{overflow:visible}.hoja{margin:0;box-shadow:none;min-height:0;break-after:page}.hoja:last-child{break-after:auto}}
+/* Alto para tocarlo con el dedo */
+a[href="/"]{display:inline-block;padding:12px 0}
 </style>
 <style id="papelcss"></style>
 </head>
 <body>
 <main class="panel" id="app"></main>
-<div id="vista"></div>
+<div id="vista" role="region" aria-label="Hojas para imprimir" tabindex="0"></div>
 <script src="mapa.js"></script>
 <script src="departamentos.js"></script>
 <script src="temas.js"></script>
 <script src="ejercicios.js"></script>
 <script src="/supabase.js"></script>
-<script src="cuenta.js"></script>
+<script src="/comun/v1/avance.js"></script>
 <script>
+const Cuenta=crearAvance({curso:"sociales",prefijo:"sociales",partes:["box"],porNivel:true});
 const $=id=>document.getElementById(id);
 function el(tag,props,...kids){const n=Object.assign(document.createElement(tag),props||{});n.append(...kids);return n}
 const btn=(textContent,onclick,className)=>el("button",{type:"button",textContent,onclick,className:className||""});
@@ -135,7 +138,7 @@ function jugarMapa(){
   cuenta.textContent=`${i+1} de ${orden.length}`;pregunta.textContent=`Toca ${DEPTOS[orden[i]].n}`;pie.replaceChildren();
  }
  function tocar(id){
-  if(listo)return;listo=true;const a=orden[i],si=id===a;
+  if(listo||hechos.has(id))return;listo=true;const a=orden[i],si=id===a;
   if(si){bien++;hechos.add(a)}else{m.formas[id].setAttribute("class","error");fallos.push({t:"En el mapa",a:DEPTOS[a].n,exp:`Limita con ${nombres(DEPTOS[a].vecinos.map(v=>DEPTOS[v].n))}.`})}
   m.formas[a].setAttribute("class",si?"acierto":"pintado");
   const sig=btn("Continuar",()=>{i++;paso()});
@@ -233,7 +236,7 @@ function mostrarHojas(paginas){
  enMenu=false;const f=PAPEL[sel.papel];
  $("papelcss").textContent=`@page{size:${f.size};margin:0}`;
  $("vista").replaceChildren(...paginas.map(k=>{const h=el("section",{className:"hoja"},...k);h.style.setProperty("--w",f.w+"mm");h.style.setProperty("--h",f.h+"mm");return h}));
- $("app").replaceChildren(btn("← Menú",menu,"sec"),btn("🖨️ Imprimir",()=>window.print()),p("Imprime al 100 %. La última página tiene las respuestas: sepárala antes de resolver.","tip"));
+ $("app").replaceChildren(btn("← Menú",menu,"sec"),el("h1",{textContent:"Hoja para imprimir"}),btn("🖨️ Imprimir",()=>window.print()),p("Imprime al 100 %. La última página tiene las respuestas: sepárala antes de resolver.","tip"));
  window.scrollTo(0,0);
 }
 function hojaMapa(){
