@@ -4,8 +4,10 @@ Las reglas completas están en el `CLAUDE.md` del repositorio de la página prin
 
 ## Lo propio de este curso
 
-- Contenido: `departamentos.js` (datos de los 9 departamentos; las preguntas salen solas de ahí) y `temas.js` (4 lecciones por curso). `mapa.js` tiene las formas, `ejercicios.js` arma las rondas, `comun/v1/avance.js` de la página principal guarda el avance e `index.html` lo muestra e imprime.
-- Los niveles van de 0 a 3, como en los otros cursos. El 0 (5.º de primaria) está vacío: usa los temas de 6.º.
+- Contenido: `departamentos.js` (datos de los 9 departamentos; las preguntas salen solas de ahí) y `temas.js` (las lecciones de cada curso). `mapa.js` tiene las formas, `ejercicios.js` arma las rondas, `comun/v1/avance.js` de la página principal guarda el avance e `index.html` lo muestra e imprime.
+- Los niveles van de 0 a 3, como en los otros cursos: 5.º y 6.º de primaria, 1.º y 2.º de secundaria.
+- La base es el plan de Bolivia. Un tema de otro país lleva `extra:true` y su `plan` dice de dónde viene: sale en "Para saber más", nunca en las preguntas mezcladas.
+- Si agregas una lección, pon también su nombre en `RONDAS`, en el `index.html` de la página principal.
 - En las preguntas, la correcta va primero y solo una opción puede ser válida. Santa Cruz y Pando tienen el mismo aniversario: no preguntes "¿qué departamento celebra el 24 de septiembre?".
 - Cada lección cabe en una hoja. Si la alargas, revisa la impresión en carta y A4.
 - Todo dato necesita fuente. Si las fuentes no coinciden, pon solo el año o dilo en el texto. En temas políticos, cuenta los hechos sin tomar partido.
