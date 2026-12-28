@@ -1,6 +1,5 @@
 // Arma los ejercicios con los departamentos y los temas. No toca la pantalla.
 const NIVELES=["5.º de primaria","6.º de primaria","1.º de secundaria","2.º de secundaria"];
-const CON_TEMAS=[1,2,3]; // 5.º de primaria todavía no tiene temas propios.
 const REPASO=new Map(PREGUNTAS_D.map(q=>[q.k,q]));
 
 // Azar con semilla: el mismo número da siempre la misma hoja.
@@ -17,8 +16,9 @@ function tandaDeptos(n,semilla,vista){
 }
 function tandaTema(nivel,i,semilla){const r=azar(semilla);return revolver(LECCIONES[nivel][i].q.map(deTema),r).map(q=>preparar(q,r))}
 function tandaRepaso(claves,semilla){const r=azar(semilla);return revolver(claves,r).map(k=>preparar(REPASO.get(k),r))}
-// 2 preguntas de cada tema del curso y 2 de departamentos.
+// 8 preguntas de los temas del plan, repartidas entre las lecciones, y 2 de departamentos.
 function tandaMezclada(nivel,semilla){
- const r=azar(semilla);
- return revolver([...LECCIONES[nivel].flatMap(l=>revolver(l.q,r).slice(0,2).map(deTema)),...revolver(PREGUNTAS_D,r).slice(0,2)],r).map(q=>preparar(q,r));
+ const r=azar(semilla),temas=revolver(LECCIONES[nivel].filter(l=>!l.extra),r).map(l=>revolver(l.q,r));
+ const ocho=Array.from({length:8},(_,i)=>deTema(temas[i%temas.length][Math.floor(i/temas.length)]));
+ return revolver([...ocho,...revolver(PREGUNTAS_D,r).slice(0,2)],r).map(q=>preparar(q,r));
 }
