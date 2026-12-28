@@ -1,0 +1,23 @@
+# Curso de Ciencias Sociales: guía para agentes
+
+Las reglas completas están en el `CLAUDE.md` del repositorio de la página principal (`<usuario>.github.io`, del mismo dueño que este). **Léelo antes de cambiar algo.** La hoja de ruta (`HOJA_DE_RUTA.md`) y el traspaso (`docs/TRASPASO.md`) están en ese mismo repositorio.
+
+## Lo propio de este curso
+
+- Contenido: `departamentos.js` (datos de los 9 departamentos; las preguntas salen solas de ahí) y `temas.js` (4 lecciones por curso). `mapa.js` tiene las formas, `ejercicios.js` arma las rondas, `cuenta.js` guarda el avance e `index.html` lo muestra e imprime.
+- Los niveles van de 0 a 3, como en los otros cursos. El 0 (5.º de primaria) está vacío: usa los temas de 6.º.
+- En las preguntas, la correcta va primero y solo una opción puede ser válida. Santa Cruz y Pando tienen el mismo aniversario: no preguntes "¿qué departamento celebra el 24 de septiembre?".
+- Cada lección cabe en una hoja. Si la alargas, revisa la impresión en carta y A4.
+- Todo dato necesita fuente. Si las fuentes no coinciden, pon solo el año o dilo en el texto. En temas políticos, cuenta los hechos sin tomar partido.
+- Un cambio en `departamentos.js` o `temas.js` puede cambiar las hojas ya impresas con el mismo número: avisa.
+- El avance vive en `public.progress` con `course = "sociales"`, y en `localStorage` con el prefijo `sociales:`. Si agregas un dato, agrégalo también en `juntar`, `completo` y `falta`.
+- El repaso usa las 5 cajas de Inglés, solo con las preguntas de departamentos. Su nombre (`d:oruro:fecha`) y el `id` de cada lección no se cambian: se perdería el avance.
+- El mapa viene de Natural Earth (dominio público) y está simplificado: no sirve para medir límites.
+- Las preguntas son públicas: sirven para practicar, no para certificados.
+
+## Lo mínimo, si no puedes abrir las reglas completas
+
+- Habla en español sencillo. "👨" marca lo que decide el papá.
+- Este repositorio es público: sin claves secretas, contraseñas, nombres, correos ni datos de usuarios.
+- Pregunta antes de cambiar la base de datos, borrar, instalar o publicar. Publica solo lo probado.
+- Si aparece una herramienta nueva e importante, propone un material corto para `aprende/` en la página principal (máximo uno por fase).

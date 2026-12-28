@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Curso de Ciencias Sociales</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#f3f1ff;color:#221d3f;margin:0;padding:16px}
+.panel{max-width:640px;margin:0 auto}
+label{display:block;font-weight:600;margin:12px 0 4px}
+select,input,button{font:inherit;padding:10px;border-radius:10px;border:2px solid #dad5f5;background:#fff;color:inherit;width:100%;box-sizing:border-box}
+button{background:#5b45e0;color:#fff;border-color:#5b45e0;font-weight:700;margin-top:12px;cursor:pointer}
+button.sec{background:#fff;color:#5b45e0}
+button.op{background:#fff;color:inherit;border-color:#dad5f5;font-weight:400;text-align:left}
+button:disabled{cursor:default}
+button.bien{border-color:#2e9e5b;background:#eafaf0}button.mal{border-color:#d9534f;background:#fdeeee}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #221d3f;outline-offset:2px}
+a{color:#5b45e0}
+h2{margin:24px 0 0}
+h3{margin:0 0 6px}
+.card{background:#fff;border:2px solid #dad5f5;border-radius:14px;padding:16px;margin-top:12px}
+.ok{border-color:#2e9e5b;background:#eafaf0}.bad{border-color:#d9534f;background:#fdeeee}
+.preg{font-size:20px;font-weight:700;margin:0;overflow-wrap:anywhere}
+.tip{color:#6a6590;font-size:14px}
+.leccion p{line-height:1.6;margin:0 0 14px}
+summary{cursor:pointer;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chips button{width:auto;margin:0;padding:8px 12px;background:#fff;color:#5b45e0;border-color:#dad5f5}
+.chips button[aria-pressed=true]{background:#5b45e0;color:#fff;border-color:#5b45e0}
+.ficha dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 12px}
+.ficha dt{font-weight:700}.ficha dd{margin:0}
+.ficha li{margin-bottom:6px}.ficha h3{margin-top:16px}
+/* Mapa */
+.mapa{display:block;width:100%;height:auto;max-height:78vh;margin:0 auto}
+.mapa.chico{max-height:42vh}
+.mapa path{stroke:#fff;stroke-width:2.5;stroke-linejoin:round}
+.mapa .altiplano{fill:#e3b778}.mapa .valles{fill:#a9cf86}.mapa .llanos{fill:#74b9a5}.mapa .gris{fill:#dcd8ee}
+.mapa .pintado{fill:#5b45e0}.mapa .acierto{fill:#2e9e5b}.mapa .error{fill:#d9534f}
+.mapa.toca path{cursor:pointer}
+.mapa.toca path:hover{filter:brightness(.92)}
+.mapa text{font:700 21px system-ui,sans-serif;fill:#221d3f;text-anchor:middle;dominant-baseline:middle;pointer-events:none;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+@media screen and (max-width:480px){.mapa text{font-size:25px}}
+.leyenda{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;margin:8px 0 0}
+.leyenda i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-2px}
+/* Hojas */
+.hoja{background:#fff;margin:16px auto;box-sizing:border-box;padding:14mm;box-shadow:0 2px 12px #0002;width:var(--w);min-height:var(--h);color:#000;font-size:13px}
+.cab{display:flex;justify-content:space-between;font-size:12px;margin-bottom:5mm}
+.hoja h2{font-size:16px;margin:0 0 4mm}
+.hoja h3{font-size:15px;margin:0 0 1mm}
+.hoja p{margin:0 0 3mm}
+.lista{margin:0;padding:0;list-style:none}
+.preguntas li{margin-bottom:4mm}
+.preguntas div{padding-left:5mm}
+.texto p{font-size:14px;line-height:1.5;margin-bottom:4mm}
+.renglon{border-bottom:.3mm solid #888;height:9mm}
+.hoja .mapa{width:auto;height:135mm;max-height:none}
+.hoja .mapa path{fill:#fff;stroke:#000;stroke-width:1.5}
+.hoja table{width:100%;border-collapse:collapse}
+.hoja td,.hoja th{border:.3mm solid #888;padding:0 2mm;height:7mm;text-align:left}
+#vista{overflow-x:auto}
+@media print{body{background:#fff;padding:0}.panel{display:none}#vista{overflow:visible}.hoja{margin:0;box-shadow:none;min-height:0;break-after:page}.hoja:last-child{break-after:auto}}
+</style>
+<style id="papelcss"></style>
+</head>
+<body>
+<main class="panel" id="app"></main>
+<div id="vista"></div>
+<script src="mapa.js"></script>
+<script src="departamentos.js"></script>
+<script src="temas.js"></script>
+<script src="ejercicios.js"></script>
+<script src="/supabase.js"></script>
+<script src="cuenta.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+function el(tag,props,...kids){const n=Object.assign(document.createElement(tag),props||{});n.append(...kids);return n}
+const btn=(textContent,onclick,className)=>el("button",{type:"button",textContent,onclick,className:className||""});
+const p=(textContent,className)=>el("p",{textContent,className:className||""});
+const enlace=(href,textContent)=>el("a",{href,textContent});
+const rd=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const sel=Object.assign({nivel:1,papel:"carta"},rd("sociales:eleccion"));
+if(!CON_TEMAS.includes(sel.nivel))sel.nivel=1;
+const PAPEL={carta:{w:215.9,h:279.4,size:"letter"},a4:{w:210,h:297,size:"A4"}};
+let enMenu=true;
+const semilla=()=>1000+Math.floor(Math.random()*9000);
+const semillaJuego=()=>semilla()*7919+Date.now()%7919;
+const trofeo=(tema,total)=>{const r=Cuenta.record(`${sel.nivel}:${tema}`);return r!=null?` · 🏆 ${r}/${total}`:""};
+function lista(id,etiqueta,opciones){
+ const s=el("select",{id});opciones.forEach(([v,t])=>s.add(new Option(t,v)));s.value=sel[id];
+ s.onchange=()=>{sel[id]=id==="nivel"?+s.value:s.value;wr("sociales:eleccion",sel);menu();$(id).focus()};
+ return[el("label",{htmlFor:id,textContent:etiqueta}),s];
+}
+// ----- Mapa -----
+// clase(id): color del departamento. texto(id): lo que se escribe encima. alTocar(id): qué hace un toque.
+function mapa({clase,texto,alTocar,titulo,chico}){
+ const NS="http://www.w3.org/2000/svg",svg=document.createElementNS(NS,"svg"),formas={};
+ svg.setAttribute("viewBox",`0 0 ${MAPA.ancho} ${MAPA.alto}`);svg.setAttribute("class","mapa"+(alTocar?" toca":"")+(chico?" chico":""));
+ svg.setAttribute("role","img");svg.setAttribute("aria-label",titulo);
+ IDS.forEach(id=>{const f=document.createElementNS(NS,"path");f.setAttribute("d",MAPA.formas[id]);f.setAttribute("class",clase(id));f.dataset.id=id;if(alTocar)f.onclick=()=>alTocar(id);formas[id]=f;svg.append(f)});
+ if(texto)IDS.forEach(id=>{const t=document.createElementNS(NS,"text");t.setAttribute("x",DEPTOS[id].x);t.setAttribute("y",DEPTOS[id].y);t.textContent=texto(id);svg.append(t)});
+ return{svg,formas};
+}
+const region=id=>DEPTOS[id].region;
+const leyenda=()=>el("p",{className:"leyenda"},...Object.entries({altiplano:"#e3b778",valles:"#a9cf86",llanos:"#74b9a5"}).map(([r,c])=>{const i=el("i");i.style.background=c;return el("span",{},i,REGIONES[r])}));
+function ficha(id){
+ const d=DEPTOS[id],fila=(a,b)=>[el("dt",{textContent:a}),el("dd",{textContent:b})];
+ return el("div",{className:"card ficha"},el("h2",{textContent:d.n}),p(d.relieve),
+  el("dl",{},...fila("Capital",d.cap),...fila("Región más conocida",REGIONES[d.region]),...fila("Limita con",nombres(d.vecinos.map(v=>DEPTOS[v].n))),...fila("Países vecinos",d.paises.length?nombres(d.paises):"Ninguno"),
+   ...fila("Superficie",miles(d.km)+" km²"),...fila("Habitantes",miles(d.hab)+" (Censo 2024)"),...fila("Provincias",String(d.prov)),...fila("Aniversario",`${d.fecha}. ${d.hecho}`),...fila("Economía",d.economia)),
+  el("h3",{textContent:"Lugares para conocer"}),el("ul",{},...d.lugares.map(([l,x])=>el("li",{},el("strong",{textContent:l[0].toUpperCase()+l.slice(1)}),". "+x))));
+}
+function explorar(){
+ enMenu=false;$("vista").replaceChildren();
+ const zona=el("div"),chips={};zona.setAttribute("aria-live","polite");
+ const m=mapa({titulo:"Mapa de Bolivia con sus 9 departamentos. Usa los botones de abajo para elegir uno.",clase:region,texto:id=>DEPTOS[id].n,alTocar:elegir});
+ function elegir(id){
+  IDS.forEach(x=>{m.formas[x].setAttribute("class",x===id?"pintado":region(x));chips[x].setAttribute("aria-pressed",x===id)});
+  zona.replaceChildren(ficha(id));zona.scrollIntoView({block:"nearest",behavior:"smooth"});
+ }
+ IDS.forEach(id=>{chips[id]=btn(DEPTOS[id].n,()=>elegir(id));chips[id].setAttribute("aria-pressed","false")});
+ $("app").replaceChildren(btn("← Menú",menu,"sec"),el("h1",{textContent:"🗺️ Los 9 departamentos"}),p("Toca un departamento en el mapa o en los botones."),
+  el("div",{className:"card"},m.svg,leyenda(),p("El color muestra la región más conocida. Un departamento puede tener varias.","tip")),el("div",{className:"chips"},...IDS.map(id=>chips[id])),zona);
+ window.scrollTo(0,0);
+}
+function jugarMapa(){
+ enMenu=false;const orden=revolver(IDS,azar(semillaJuego())),fallos=[],hechos=new Set();let i=0,bien=0,listo=false;
+ const pregunta=el("p",{className:"preg"}),cuenta=p(""),pie=el("div");pie.setAttribute("role","status");
+ const m=mapa({titulo:"Mapa mudo de Bolivia",clase:()=>"gris",alTocar:tocar});
+ // Con teclado: cada departamento se puede enfocar y elegir con Enter o la barra espaciadora.
+ m.svg.setAttribute("role","group");
+ IDS.forEach((id,n)=>{const f=m.formas[id];f.setAttribute("tabindex","0");f.setAttribute("role","button");f.setAttribute("aria-label","Zona "+(n+1));f.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();tocar(id)}}});
+ function paso(){
+  if(i>=orden.length){terminar({tema:"mapa",bien,total:orden.length,fallos,otra:jugarMapa});return}
+  listo=false;IDS.forEach(x=>m.formas[x].setAttribute("class",hechos.has(x)?"acierto":"gris"));
+  cuenta.textContent=`${i+1} de ${orden.length}`;pregunta.textContent=`Toca ${DEPTOS[orden[i]].n}`;pie.replaceChildren();
+ }
+ function tocar(id){
+  if(listo)return;listo=true;const a=orden[i],si=id===a;
+  if(si){bien++;hechos.add(a)}else{m.formas[id].setAttribute("class","error");fallos.push({t:"En el mapa",a:DEPTOS[a].n,exp:`Limita con ${nombres(DEPTOS[a].vecinos.map(v=>DEPTOS[v].n))}.`})}
+  m.formas[a].setAttribute("class",si?"acierto":"pintado");
+  const sig=btn("Continuar",()=>{i++;paso()});
+  pie.replaceChildren(el("div",{className:"card "+(si?"ok":"bad")},p(si?"¡Correcto! 🎉":`Ese es ${DEPTOS[id].n}. ${DEPTOS[a].n} es el que quedó morado.`)),sig);
+  sig.focus({preventScroll:true});sig.scrollIntoView({block:"nearest"});
+ }
+ $("app").replaceChildren(btn("← Menú",menu,"sec"),el("h1",{textContent:"🎯 Encuentra el departamento"}),cuenta,el("div",{className:"card"},pregunta,m.svg),pie);
+ window.scrollTo(0,0);paso();
+}
+// ----- Menú -----
+function menu(){
+ $("vista").replaceChildren();enMenu=true;
+ const fijo=Cuenta.nivelFijo();if(fijo!==null)sel.nivel=CON_TEMAS.includes(fijo)?fijo:1;
+ const toca=Cuenta.pendientes(k=>REPASO.has(k)),num=el("input",{id:"num",type:"number",min:1000,max:9999,value:semilla()});
+ const numero=()=>Math.min(9999,Math.max(1000,Math.floor(+num.value)||semilla()));
+ $("app").replaceChildren(
+  el("p",{},enlace("/","← Todos los cursos")),
+  el("h1",{textContent:"🌎 Curso de Ciencias Sociales"}),
+  p(Cuenta.texto(),"tip"),
+  ...(fijo===null?lista("nivel","Tu curso",CON_TEMAS.map(i=>[i,NIVELES[i]])):[el("p",{},el("strong",{textContent:"Tu curso: "+NIVELES[fijo]})),...(CON_TEMAS.includes(fijo)?[]:[p("Tu curso todavía no tiene temas propios. Mientras tanto, usa los de 6.º.","tip")])]),
+  toca.length?btn(`🔁 Repaso de hoy (${toca.length} ${toca.length===1?"pregunta":"preguntas"})`,()=>jugar({tema:"repaso",titulo:"Repaso de hoy",lote:()=>tandaRepaso(toca,semillaJuego())}))
+   :p(Cuenta.hayRepaso()?"🔁 Hoy no toca repasar nada. ¡Vuelve mañana!":"🔁 Practica los departamentos, y mañana tendrás tu primer repaso.","tip"),
+  el("h2",{textContent:"Bolivia y sus departamentos"}),
+  btn("🗺️ Explorar el mapa",explorar),
+  btn("🎯 Encuentra el departamento"+trofeo("mapa",9),jugarMapa,"sec"),
+  btn("▶️ 10 preguntas de departamentos"+trofeo("departamentos",10),()=>jugar({tema:"departamentos",titulo:"Departamentos",lote:()=>tandaDeptos(10,semillaJuego(),Cuenta.vista)}),"sec"),
+  el("h2",{textContent:"Temas de "+NIVELES[sel.nivel]}),
+  ...LECCIONES[sel.nivel].map((l,i)=>btn(`📖 ${l.t}${trofeo(l.id,l.q.length)}`,()=>leer(i),"sec")),
+  btn("🔀 10 preguntas mezcladas"+trofeo("mezclado",10),()=>jugar({tema:"mezclado",titulo:"Mezclado",lote:()=>tandaMezclada(sel.nivel,semillaJuego())})),
+  el("h2",{textContent:"Hojas para imprimir"}),
+  ...lista("papel","Papel de tu impresora",[["carta","Carta"],["a4","A4"]]),
+  btn("📄 Mapa para completar",hojaMapa,"sec"),
+  el("label",{htmlFor:"num",textContent:"Número de hoja (el mismo número repite las mismas preguntas)"}),num,
+  btn("📄 Preguntas de departamentos",()=>hojaDeptos(numero()),"sec"),
+  ...LECCIONES[sel.nivel].map((l,i)=>btn(`📄 ${l.t}`,()=>hojaTema(i,numero()),"sec")),
+  el("details",{className:"card"},el("summary",{textContent:"ℹ️ De dónde salen los datos"}),
+   el("ul",{},
+    el("li",{},"Temas por curso: plan oficial (RM 1040/2022), leído en ",enlace("https://www.docentes.app/contenidos/secundaria/ciencias-sociales","Docentes App"),", y ",enlace("https://lapaz.bo/wp-content/uploads/2026/01/6to-ano-de-escolaridad-2025.pdf","texto escolar de 6.º, 2025"),"."),
+    el("li",{},"Habitantes: resultados finales del Censo 2024 del INE, publicados por ",enlace("https://eldeber.com.bo/pais/censo-2024-confirma-que-santa-cruz-es-el-departamento-mas-poblado-de-bolivia_528158/","El Deber"),"."),
+    el("li",{},"Patrimonio Mundial: ",enlace("https://whc.unesco.org/en/statesparties/BO","UNESCO"),"."),
+    el("li",{},"Leyes: ",enlace("https://pdba.georgetown.edu/Constitutions/Bolivia/bolivia09.html","Constitución de 2009"),"."),
+    el("li",{},"Mapa: ",enlace("https://www.naturalearthdata.com/","Natural Earth"),", simplificado. Sirve para estudiar, no para medir límites.")),
+   p("Los textos y las preguntas se escribieron para este curso. Si tu libro dice otra cosa, pregunta a tu profesora o profesor.","tip")));
+}
+function leer(i){
+ enMenu=false;const l=LECCIONES[sel.nivel][i];
+ const h=el("h1",{textContent:l.t,tabIndex:-1});
+ $("app").replaceChildren(btn("← Menú",menu,"sec"),h,p("Plan oficial: "+l.plan,"tip"),
+  el("div",{className:"card leccion"},...l.p.flatMap(([s,t])=>[el("h3",{textContent:s}),p(t)])),
+  btn(`▶️ Responder ${l.q.length} preguntas`,()=>jugar({tema:l.id,titulo:l.t,leccion:l,lote:()=>tandaTema(sel.nivel,i,semillaJuego())})));
+ window.scrollTo(0,0);h.focus({preventScroll:true});
+}
+function terminar({tema,bien,total,fallos,otra}){
+ Cuenta.guardar({f:new Date().toISOString(),nivel:sel.nivel,tema,bien,total});
+ const h=el("h1",{textContent:"¡Ronda terminada!",tabIndex:-1});
+ $("app").replaceChildren(h,el("div",{className:"card ok"},p(`${bien} / ${total}`,"preg")),
+  ...(fallos.length?[el("h2",{textContent:"Para repasar"}),...fallos.map(e=>el("div",{className:"card"},p(e.t),el("strong",{textContent:e.a}),p(e.exp)))]:[]),
+  ...(otra?[btn("Otra ronda",otra)]:[]),btn("Volver al menú",menu,"sec"));
+ window.scrollTo(0,0);h.focus({preventScroll:true});
+}
+function jugar(op){
+ enMenu=false;const {tema,titulo,leccion}=op,lote=op.lote(),fallos=[];let i=0,bien=0;
+ // Al salir a mitad de la ronda, las preguntas ya respondidas también se guardan en la cuenta.
+ const salir=()=>{if(i<lote.length)Cuenta.sincronizar();menu()};
+ // La lección queda cerrada: primero intenta recordar.
+ const texto=leccion&&el("details",{className:"card leccion"},el("summary",{textContent:"Ver la lección otra vez"}),...leccion.p.flatMap(([s,t])=>[el("h3",{textContent:s}),p(t)]));
+ const zona=el("div");
+ $("app").replaceChildren(btn("← Menú",salir,"sec"),el("h1",{textContent:titulo}),...(texto?[texto]:[]),zona);
+ window.scrollTo(0,0);
+ const paso=()=>{
+  if(i>=lote.length){terminar({tema,bien,total:lote.length,fallos,otra:tema==="repaso"?null:()=>jugar(op)});return}
+  const e=lote[i];let listo=false;
+  const botones=e.ops.map(o=>{const b=btn(o,()=>responder(b),"op");b.correcta=o===e.a;return b});
+  function responder(b){
+   if(listo)return;listo=true;const acierto=b.correcta;
+   if(acierto)bien++;else fallos.push(e);
+   if(e.k)Cuenta.marcar(e.k,acierto);
+   botones.forEach(x=>{x.disabled=true;if(x.correcta)x.classList.add("bien")});if(!acierto)b.classList.add("mal");
+   const fb=el("div",{className:"card "+(acierto?"ok":"bad")},p(acierto?"¡Correcto! 🎉":`Casi. La respuesta es: ${e.a}`),p("💡 "+e.exp));
+   fb.setAttribute("role","status");
+   const sig=btn("Continuar",()=>{i++;paso()});zona.append(fb,sig);sig.focus({preventScroll:true});sig.scrollIntoView({block:"nearest"});
+  }
+  zona.replaceChildren(p(`Pregunta ${i+1} de ${lote.length}`),
+   el("div",{className:"card"},p(e.t,"preg"),...(e.pinta?[mapa({titulo:"Mapa de Bolivia con un departamento pintado",clase:x=>x===e.pinta?"pintado":"gris",chico:true}).svg]:[])),...botones);
+ };
+ paso();
+}
+// ----- Hojas -----
+const datos=()=>el("div",{className:"cab"},el("span",{textContent:"Nombre: ______________________"}),el("span",{textContent:"Fecha: ______________"}));
+const renglones=n=>Array.from({length:n},()=>el("div",{className:"renglon"}));
+const ABC="abc",titulo=t=>el("h2",{textContent:t});
+const preguntaHoja=(e,i)=>el("li",{},el("strong",{textContent:`${i+1}) ${e.t}`}),...e.ops.map((o,j)=>el("div",{textContent:`${ABC[j]}) ${o}`})));
+const respuestaHoja=(e,i)=>el("li",{},p(`${i+1}) ${ABC[e.ops.indexOf(e.a)]}) ${e.a}${/[.?!]$/.test(e.a)?"":"."} ${e.exp}`));
+function mostrarHojas(paginas){
+ enMenu=false;const f=PAPEL[sel.papel];
+ $("papelcss").textContent=`@page{size:${f.size};margin:0}`;
+ $("vista").replaceChildren(...paginas.map(k=>{const h=el("section",{className:"hoja"},...k);h.style.setProperty("--w",f.w+"mm");h.style.setProperty("--h",f.h+"mm");return h}));
+ $("app").replaceChildren(btn("← Menú",menu,"sec"),btn("🖨️ Imprimir",()=>window.print()),p("Imprime al 100 %. La última página tiene las respuestas: sepárala antes de resolver.","tip"));
+ window.scrollTo(0,0);
+}
+function hojaMapa(){
+ const numero=id=>String(IDS.indexOf(id)+1);
+ const tabla=lleno=>el("table",{},el("tr",{},...["N.º","Departamento","Capital"].map(t=>el("th",{textContent:t}))),...IDS.map((id,i)=>el("tr",{},...[i+1,lleno?DEPTOS[id].n:"",lleno?DEPTOS[id].cap:""].map(t=>el("td",{textContent:t})))));
+ const dibujo=()=>mapa({titulo:"Mapa mudo con números",clase:()=>"",texto:numero}).svg;
+ mostrarHojas([[datos(),titulo("Sociales · Los departamentos de Bolivia"),p("Escribe el nombre y la capital de cada departamento. Después pinta el Altiplano, los Valles y los Llanos con colores distintos."),dibujo(),tabla(false)],
+  [titulo("Respuestas · Los departamentos de Bolivia"),dibujo(),tabla(true),p(""),p(Object.entries(REGIONES).map(([r,t])=>`${t}: ${nombres(IDS.filter(id=>region(id)===r).map(id=>DEPTOS[id].n))}`).join(". ")+". Es la región más conocida de cada uno: varios tienen más de una.")]]);
+}
+function hojaDeptos(n){
+ // En papel no hay departamento pintado: esas preguntas se dejan para la hoja del mapa.
+ const lote=tandaDeptos(PREGUNTAS_D.length,n).filter(q=>!q.pinta).slice(0,10),t=`Sociales · Departamentos · Hoja ${n}`;
+ mostrarHojas([[datos(),titulo(t),p("Marca la respuesta correcta."),el("ul",{className:"lista preguntas"},...lote.map(preguntaHoja))],[titulo("Respuestas · "+t),el("ul",{className:"lista"},...lote.map(respuestaHoja))]]);
+}
+function hojaTema(i,n){
+ const l=LECCIONES[sel.nivel][i],lote=tandaTema(sel.nivel,i,n),t=`Sociales · ${NIVELES[sel.nivel]} · ${l.t}`;
+ mostrarHojas([
+  [datos(),titulo(t),el("div",{className:"texto"},...l.p.flatMap(([s,x])=>[el("h3",{textContent:s}),p(x)])),el("strong",{textContent:"Explica con tus palabras lo más importante:"}),...renglones(4)],
+  [titulo(`Preguntas · ${l.t} · Hoja ${n}`),el("ul",{className:"lista preguntas"},...lote.map(preguntaHoja))],
+  [titulo(`Respuestas · ${l.t} · Hoja ${n}`),el("ul",{className:"lista"},...lote.map(respuestaHoja)),p("La explicación con tus palabras es libre: léela con un adulto.")]]);
+}
+$("app").replaceChildren(p("Cargando…"));
+Cuenta.iniciar(()=>{if(enMenu)menu()});
+</script>
+</body>
+</html>
