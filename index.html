@@ -23,11 +23,16 @@ h3{margin:0 0 6px}
 .ok{border-color:#2e9e5b;background:#eafaf0}.bad{border-color:#d9534f;background:#fdeeee}
 .preg{font-size:20px;font-weight:700;margin:0;overflow-wrap:anywhere}
 .tip{color:#6a6590;font-size:14px}
+.leccion h2{margin:0 0 10px;font-size:20px}
 .leccion p{line-height:1.6;margin:0 0 14px}
 summary{cursor:pointer;font-weight:700}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .chips button{width:auto;margin:0;padding:8px 12px;background:#fff;color:#5b45e0;border-color:#dad5f5}
 .chips button[aria-pressed=true]{background:#5b45e0;color:#fff;border-color:#5b45e0}
+.claves{margin:0}.claves dt{font-weight:700}.claves dd{margin:0 0 8px}
+.linea{list-style:none;margin:0;padding:0 0 0 14px;border-left:4px solid #5b45e0}.linea li{margin-bottom:10px}.linea strong{display:block}
+.enlaces{padding-left:20px;margin:0 0 10px}.enlaces li{margin-bottom:10px;overflow-wrap:anywhere}
+.leccion summary{padding:6px 0}
 .ficha dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 12px}
 .ficha dt{font-weight:700}.ficha dd{margin:0}
 .ficha li{margin-bottom:6px}.ficha h3{margin-top:16px}
@@ -53,6 +58,7 @@ summary{cursor:pointer;font-weight:700}
 .preguntas li{margin-bottom:4mm}
 .preguntas div{padding-left:5mm}
 .texto p{font-size:14px;line-height:1.5;margin-bottom:4mm}
+.mas{font-size:12px}.mas h3{font-size:13px;margin-top:3mm}.mas p,.mas dd,.mas li{line-height:1.4;margin-bottom:1.2mm}.mas ol{margin:0 0 1mm;padding-left:6mm}.mas .linea{border-left:.5mm solid #888;padding-left:3mm}.mas .linea strong{display:inline}.mas .claves dt,.mas .claves dd{display:inline;margin:0}.mas .claves dd::after{content:"";display:block;margin-bottom:.8mm}
 .renglon{border-bottom:.3mm solid #888;height:9mm}
 .hoja .mapa{width:auto;height:135mm;max-height:none}
 .hoja .mapa path{fill:#fff;stroke:#000;stroke-width:1.5}
@@ -71,6 +77,7 @@ a[href="/"]{display:inline-block;padding:12px 0}
 <script src="mapa.js"></script>
 <script src="departamentos.js"></script>
 <script src="temas.js"></script>
+<script src="aprende.js"></script>
 <script src="ejercicios.js"></script>
 <script src="/supabase.js"></script>
 <script src="/comun/v1/avance.js"></script>
@@ -106,12 +113,26 @@ function mapa({clase,texto,alTocar,titulo,chico}){
 }
 const region=id=>DEPTOS[id].region;
 const leyenda=()=>el("p",{className:"leyenda"},...Object.entries({altiplano:"#e3b778",valles:"#a9cf86",llanos:"#74b9a5"}).map(([r,c])=>{const i=el("i");i.style.background=c;return el("span",{},i,REGIONES[r])}));
+// ----- Material para aprender (aprende.js) -----
+const parrafos=l=>l.flatMap(([s,t])=>[el("h3",{textContent:s}),p(t)]);
+const palabras=l=>el("dl",{className:"claves"},...l.flatMap(([a,b])=>[el("dt",{textContent:a+":"}),el("dd",{textContent:" "+b})]));
+const tiempo=l=>el("ul",{className:"linea"},...l.map(([f,h])=>el("li",{},el("strong",{textContent:f+":"})," "+h+(h.endsWith(".")?"":"."))));
+const enlaces=l=>[el("ul",{className:"enlaces"},...l.map(([t,u,d])=>el("li",{},Object.assign(enlace(u,t),{target:"_blank",rel:"noopener noreferrer"}),d?". "+d:""))),
+ p("Estas páginas no son de este curso y se abren aparte. Míralas con un adulto. Wikipedia y Vikidia las escribe mucha gente: compara con tu libro.","tip")];
+const mapaDe=([que,pie])=>[mapa({titulo:que==="regiones"?"Mapa de Bolivia con sus tres regiones":"Mapa de Bolivia. Pintado: "+nombres(que.map(id=>DEPTOS[id].n)),clase:id=>que==="regiones"?region(id):que.includes(id)?"pintado":"gris",texto:id=>DEPTOS[id].n,chico:true}).svg,p(pie)];
+const pensar=([t,pasos,r])=>[p(t),el("details",{},el("summary",{textContent:"Piénsalo y mira cómo se responde"}),...(pasos.length?[el("ol",{},...pasos.map(x=>el("li",{textContent:x})))]:[]),p("👉 "+r))];
+function aprender(id){
+ const a=APRENDE[id],caja=(t,...n)=>el("section",{className:"card leccion"},el("h2",{textContent:t}),...n);
+ return[caja("🔑 Palabras clave",palabras(a.claves)),caja("🔎 Más a fondo",...parrafos(a.mas)),...(a.linea?[caja("⏳ Línea del tiempo",tiempo(a.linea))]:[]),...(a.mapa?[caja("🗺️ En el mapa",...mapaDe(a.mapa))]:[]),
+  caja("💡 Un caso",...parrafos([a.caso])),caja("✏️ Una pregunta resuelta",...pensar(a.razona)),caja("🔗 Para profundizar",...enlaces(a.enlaces))];
+}
 function ficha(id){
- const d=DEPTOS[id],fila=(a,b)=>[el("dt",{textContent:a}),el("dd",{textContent:b})];
+ const d=DEPTOS[id],m=FICHAS[id],fila=(a,b)=>[el("dt",{textContent:a}),el("dd",{textContent:b})];
  return el("div",{className:"card ficha"},el("h2",{textContent:d.n}),p(d.relieve),
   el("dl",{},...fila("Capital",d.cap),...fila("Región más conocida",REGIONES[d.region]),...fila("Limita con",nombres(d.vecinos.map(v=>DEPTOS[v].n))),...fila("Países vecinos",d.paises.length?nombres(d.paises):"Ninguno"),
    ...fila("Superficie",miles(d.km)+" km²"),...fila("Habitantes",miles(d.hab)+" (Censo 2024)"),...fila("Provincias",String(d.prov)),...fila("Aniversario",`${d.fecha}. ${d.hecho}`),...fila("Economía",d.economia)),
-  el("h3",{textContent:"Lugares para conocer"}),el("ul",{},...d.lugares.map(([l,x])=>el("li",{},el("strong",{textContent:l[0].toUpperCase()+l.slice(1)}),". "+x))));
+  el("h3",{textContent:"Lugares para conocer"}),el("ul",{},...d.lugares.map(([l,x])=>el("li",{},el("strong",{textContent:l[0].toUpperCase()+l.slice(1)}),". "+x))),
+  ...parrafos([["Su historia",m.historia],["Su gente",m.gente],["Para recordarlo",m.truco]]),el("h3",{textContent:"Piensa un poco"}),...pensar([m.reto[0],[],m.reto[1]]),el("h3",{textContent:"Para profundizar"}),...enlaces(m.enlaces));
 }
 function explorar(){
  enMenu=false;$("vista").replaceChildren();
@@ -194,7 +215,7 @@ function leer(i){
  enMenu=false;const l=LECCIONES[sel.nivel][i];
  const h=el("h1",{textContent:l.t,tabIndex:-1});
  $("app").replaceChildren(btn("← Menú",menu,"sec"),h,p(l.extra?"🌍 Para saber más. "+l.plan+".":"Plan de Bolivia: "+l.plan+".","tip"),
-  el("div",{className:"card leccion"},...l.p.flatMap(([s,t])=>[el("h3",{textContent:s}),p(t)])),
+  el("section",{className:"card leccion"},el("h2",{textContent:"📖 Lo principal"}),...parrafos(l.p)),...aprender(l.id),
   btn(`▶️ Responder ${l.q.length} preguntas`,()=>jugar({tema:l.id,titulo:l.t,leccion:l,lote:()=>tandaTema(sel.nivel,i,semillaJuego())})));
  window.scrollTo(0,0);h.focus({preventScroll:true});
 }
@@ -211,7 +232,7 @@ function jugar(op){
  // Al salir a mitad de la ronda, las preguntas ya respondidas también se guardan en la cuenta.
  const salir=()=>{if(i<lote.length)Cuenta.sincronizar();menu()};
  // La lección queda cerrada: primero intenta recordar.
- const texto=leccion&&el("details",{className:"card leccion"},el("summary",{textContent:"Ver la lección otra vez"}),...leccion.p.flatMap(([s,t])=>[el("h3",{textContent:s}),p(t)]));
+ const texto=leccion&&el("details",{className:"card leccion"},el("summary",{textContent:"Ver la lección otra vez"}),...parrafos([...leccion.p,...APRENDE[leccion.id].mas]));
  const zona=el("div");
  $("app").replaceChildren(btn("← Menú",salir,"sec"),el("h1",{textContent:titulo}),...(texto?[texto]:[]),zona);
  window.scrollTo(0,0);
@@ -259,9 +280,11 @@ function hojaDeptos(n){
  mostrarHojas([[datos(),titulo(t),p("Marca la respuesta correcta."),el("ul",{className:"lista preguntas"},...lote.map(preguntaHoja))],[titulo("Respuestas · "+t),el("ul",{className:"lista"},...lote.map(respuestaHoja))]]);
 }
 function hojaTema(i,n){
- const l=LECCIONES[sel.nivel][i],lote=tandaTema(sel.nivel,i,n),t=`Sociales · ${NIVELES[sel.nivel]} · ${l.t}`;
+ const l=LECCIONES[sel.nivel][i],a=APRENDE[l.id],lote=tandaTema(sel.nivel,i,n),t=`Sociales · ${NIVELES[sel.nivel]} · ${l.t}`;
  mostrarHojas([
-  [datos(),titulo(t),...(l.extra?[p("Para saber más. "+l.plan+".")]:[]),el("div",{className:"texto"},...l.p.flatMap(([s,x])=>[el("h3",{textContent:s}),p(x)])),el("strong",{textContent:"Explica con tus palabras lo más importante:"}),...renglones(4)],
+  [datos(),titulo(t),...(l.extra?[p("Para saber más. "+l.plan+".")]:[]),el("div",{className:"texto"},...parrafos(l.p)),el("strong",{textContent:"Explica con tus palabras lo más importante:"}),...renglones(4)],
+  [titulo(`Para aprender más · ${l.t}`),el("div",{className:"mas"},el("h3",{textContent:"Palabras clave"}),palabras(a.claves),...parrafos(a.mas),...(a.linea?[el("h3",{textContent:"Línea del tiempo"}),tiempo(a.linea)]:[]),
+   ...parrafos([["Un caso: "+a.caso[0],a.caso[1]],["Una pregunta resuelta",a.razona[0]]]),el("ol",{},...a.razona[1].map(x=>el("li",{textContent:x}))),p("Respuesta: "+a.razona[2]))],
   [titulo(`Preguntas · ${l.t} · Hoja ${n}`),el("ul",{className:"lista preguntas"},...lote.map(preguntaHoja))],
   [titulo(`Respuestas · ${l.t} · Hoja ${n}`),el("ul",{className:"lista"},...lote.map(respuestaHoja)),p("La explicación con tus palabras es libre: léela con un adulto.")]]);
 }
